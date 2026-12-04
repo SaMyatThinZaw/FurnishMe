@@ -1,0 +1,17 @@
+/node_modules/
+/config/config.local.php
+.env
+.env.*
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+/public/uploads/products/*
+!/public/uploads/products/.gitkeep
+.DS_Store
+
+/storage/security/
+/storage/sessions/
+/storage/tmp/
+
+/.furnishme-secrets/

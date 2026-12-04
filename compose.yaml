@@ -1,0 +1,75 @@
+name: furnishme-p45b
+
+services:
+  db:
+    image: mariadb:11.4.14-noble@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+    command: ["--skip-log-bin"]
+    environment:
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/db_root
+    secrets:
+      - db_root
+      - db_installer
+      - db_runtime
+    volumes:
+      - database:/var/lib/mysql
+      - ./deployment/docker/provision-db.sh:/opt/furnishme/provision-db.sh:ro
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+
+  web:
+    image: furnishme-p45b-web:local
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FURNISHME_DB_USER: furnishme_runtime
+    secrets:
+      - source: db_runtime
+        target: db_password
+    tmpfs: [/run/furnishme]
+    ports:
+      - "127.0.0.1:${FURNISHME_WEB_PORT:-8088}:80"
+    volumes:
+      - uploads:/opt/furnishme/public/uploads/products
+      - runtime:/opt/furnishme/storage
+    networks: [frontend, database]
+
+  maintenance:
+    profiles: [maintenance]
+    image: furnishme-p45b-web:local
+    pull_policy: never
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FURNISHME_DB_USER: furnishme_installer
+    secrets:
+      - source: db_installer
+        target: db_password
+    tmpfs: [/run/furnishme]
+    networks: [database]
+
+networks:
+  frontend:
+  database:
+    internal: true
+
+volumes:
+  database:
+  uploads:
+  runtime:
+
+secrets:
+  db_root:
+    file: ./.furnishme-secrets/root.txt
+  db_installer:
+    file: ./.furnishme-secrets/installer.txt
+  db_runtime:
+    file: ./.furnishme-secrets/runtime.txt

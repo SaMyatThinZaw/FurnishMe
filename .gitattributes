@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Keep vendor source, fonts and license at their imported bytes.
+/public/vendor/** -text !eol

@@ -1,0 +1,8 @@
+# Branded 404 for local Apache setups that allow per-directory rewrites.
+# The dedicated Apache examples configure ErrorDocument in the virtual host.
+<IfModule rewrite_module>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ errors/404.php [END,DPI]
+</IfModule>
