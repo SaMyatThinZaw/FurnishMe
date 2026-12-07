@@ -52,3 +52,16 @@ jobs:
           php -d error_reporting=-1 tests/test-cashbook-money.php
           php -d error_reporting=-1 tests/test-checkout-cart-intents.php
           node --test tests/test-cart-request-recovery.mjs
+
+  docker-build:
+    name: Docker Build Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: docker build --file Dockerfile --tag furnishme-ci:build .
